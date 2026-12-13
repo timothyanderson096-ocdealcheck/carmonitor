@@ -523,6 +523,12 @@ object SelfTest {
     }
 
     fun webhook() {
+        eq(WebhookInterval.DEFAULT_MILLIS, 3000L, "legacy webhook interval")
+        eq(WebhookInterval.seconds.map(WebhookInterval::milliseconds), listOf(1000L, 2000L, 3000L, 5000L),
+            "supported webhook intervals")
+        for (invalid in listOf(Int.MIN_VALUE, -1, 0, 4, 6, Int.MAX_VALUE)) {
+            eq(WebhookInterval.milliseconds(invalid), 3000L, "invalid webhook interval falls back to default")
+        }
         val dir = java.nio.file.Files.createTempDirectory("cm-hook").toFile()
         var t = 1_795_595_000_000L
         val bodies = mutableListOf<String>()

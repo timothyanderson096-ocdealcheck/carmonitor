@@ -26,18 +26,21 @@ import android.os.Handler
 import android.os.Looper
 import android.text.InputType
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import uk.co.ashunt.carmonitor.core.BleSerial
 import uk.co.ashunt.carmonitor.core.ObdbCatalog
 import uk.co.ashunt.carmonitor.core.VehicleRef
 import uk.co.ashunt.carmonitor.core.Wmi
+import uk.co.ashunt.carmonitor.core.WebhookInterval
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -619,6 +622,15 @@ class MainActivity : ComponentActivity(), Actions {
         hookBox.addView(lbl("Webhook URL")); hookBox.addView(hook); hookBox.addView(showToggle(hook))
         hookBox.addView(lbl("Paste the URL HA showed when you added the CarMonitor integration. Keep it private: it is the only credential."))
         hookBox.addView(past)
+        val intervals = WebhookInterval.seconds
+        val interval = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_item, intervals.map { "$it s" }).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+            setSelection(intervals.indexOf(prefs.webhookIntervalSeconds))
+        }
+        hookBox.addView(lbl("Upload interval (shorter = fresher values, more requests)"))
+        hookBox.addView(interval)
 
         box.addView(mqttBox); box.addView(haBox); box.addView(hookBox)
         fun modeOf(id: Int) = when (id) { modeHa.id -> "ha"; modeHook.id -> "integration"; else -> "mqtt" }
@@ -635,6 +647,7 @@ class MainActivity : ComponentActivity(), Actions {
             prefs.connMode = modeOf(group.checkedRadioButtonId)
             if (hook.text.isNotEmpty()) prefs.webhookUrl = hook.text.toString().trim()
             prefs.uploadPast = past.isChecked
+            prefs.webhookIntervalSeconds = intervals.getOrElse(interval.selectedItemPosition) { WebhookInterval.DEFAULT_SECONDS }
             prefs.brokerHost = host.text.toString().trim()
             prefs.brokerPort = port.text.toString().toIntOrNull() ?: 1883
             prefs.brokerUser = user.text.toString().trim()

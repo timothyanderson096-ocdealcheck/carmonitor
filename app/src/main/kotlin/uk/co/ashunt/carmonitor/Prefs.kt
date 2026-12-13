@@ -8,6 +8,7 @@ import uk.co.ashunt.carmonitor.core.SweepRange
 import uk.co.ashunt.carmonitor.core.TopicScheme
 import uk.co.ashunt.carmonitor.core.VehicleProfile
 import uk.co.ashunt.carmonitor.core.VehicleRef
+import uk.co.ashunt.carmonitor.core.WebhookInterval
 import java.io.File
 
 class Prefs(private val ctx: Context) {
@@ -47,6 +48,9 @@ class Prefs(private val ctx: Context) {
         get() = secret("hook_enc")
         set(v) = put("hook_enc", SecretStore.encrypt(v))
     var uploadPast: Boolean get() = sp.getBoolean("hook_past", false); set(v) = sp.edit().putBoolean("hook_past", v).apply()
+    var webhookIntervalSeconds: Int
+        get() = WebhookInterval.normalize(sp.getInt("hook_interval_s", WebhookInterval.DEFAULT_SECONDS))
+        set(v) = sp.edit().putInt("hook_interval_s", WebhookInterval.normalize(v)).apply()
 
     private fun secret(key: String, legacyPlainKey: String? = null): String {
         sp.getString(key, null)?.let { return SecretStore.decrypt(it) }

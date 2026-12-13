@@ -18,7 +18,7 @@ class WebhookUplink(
     private val dir: File,
     private val base: String,
     private val uploadPast: Boolean,
-    private val flushMs: Long = 3000,
+    private val flushMs: Long = WebhookInterval.DEFAULT_MILLIS,
     private val log: (String) -> Unit = {},
     private val post: (url: String, body: String) -> Int = ::httpPost,
     private val now: () -> Long = { System.currentTimeMillis() },
